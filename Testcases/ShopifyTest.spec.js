@@ -34,7 +34,6 @@ test("Verify product listings on the homepage", async ({ page }) => {
   );
 
   const productnames = await products.allTextContents();
-
   productnames.forEach((name) => {
     let trimmedname = name.trim();
 
@@ -51,7 +50,7 @@ test("Verify product listings on the homepage", async ({ page }) => {
   expect((await product).length).toBeGreaterThan(0);
 
   //Verify the product price
-  const productprices =page.locator(
+  const productprices = page.locator(
     "//section[@class='product-grid twelve columns alpha omega']/div/a/h4",
   );
 
@@ -64,6 +63,41 @@ test("Verify product listings on the homepage", async ({ page }) => {
     expect(convertedprice).toBeGreaterThan(0);
     console.log(convertedprice);
   });
+});
 
- 
+test("Verify product search functionality", async ({ page }) => {
+  //Launch the application
+  await page.goto("https://sauce-demo.myshopify.com/");
+
+  //Verify the search input is enabled and displayed
+  const searchbox = page.getByRole("textbox", { name: "Search" });
+
+  await expect(searchbox).toBeVisible();
+  await expect(searchbox).toBeEnabled();
+
+  await searchbox.fill("Grey jacket");
+
+  await page.keyboard.press("Enter");
+
+  const product = {
+    name: "Grey jacket",
+    price: 55.0,
+  };
+  //homepage should have gray jacket
+  //Validate the product name
+  const searchedproduct = page.getByRole("heading", {
+    name: `${product.name}`,
+  });
+  const productprice = page.getByRole("heading", { name: `£${product.price}` });
+
+  expect(searchedproduct).toBeVisible();
+  expect(await searchedproduct.innerText()).toEqual(product.name);
+
+  //Validate the price
+  const getprice = await productprice.innerText();
+  const convertedprice = parseFloat(getprice.replace(/[^0-9.]/g, ""));
+
+  expect(convertedprice).toEqual(product.price);
+
+  await page.close();
 });
